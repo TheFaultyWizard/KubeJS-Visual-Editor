@@ -80,6 +80,7 @@
 body
 {
     margin: 0;
+    background-color: aliceblue;
 }
 
 .sidebars button
@@ -133,6 +134,7 @@ body
     align-items: center;
     justify-content: center;
     min-height: 0;
+    color: black;
 }
 
 .grid-cell,
@@ -410,6 +412,7 @@ body
     overflow-y: auto;
     margin: 12px -10px 0 -10px;
     border-top: 1px solid #abc;
+    color: black;
 }
 
 .list-message
@@ -498,4 +501,15 @@ body
 {
     padding: 4px 12px;
     cursor: pointer;
+}
+
+.note
+{
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+option
+{
+    color: black;
 }
