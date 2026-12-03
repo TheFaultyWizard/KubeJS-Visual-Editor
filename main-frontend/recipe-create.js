@@ -31,6 +31,7 @@ const paletteGrid = document.getElementById("palette-grid");
 const paletteStatus = document.getElementById("palette-status");
 const paletteSearch = document.getElementById("palette-search");
 const paletteType = document.getElementById("palette-type");
+const paletteFilter = document.getElementById("palette-filter");
 const tooltip = document.getElementById("item-tooltip");
 
 const fieldInputs = {
@@ -972,18 +973,30 @@ function makeTagCell(tag) {
 function refreshPalette() {
     const search = paletteSearch.value.trim().toLowerCase();
     const hideFluids = shouldHideFluids(state.recipeType);
+    onlyVanilla = true;
+    
+    if(document.getElementById("palette-filter").value === "modded-items")
+    {
+        onlyVanilla = false;
+    }
 
     paletteType.querySelector('option[value="fluid"]').disabled = hideFluids;
     if (hideFluids && paletteType.value === "fluid") {
         paletteType.value = "item";
     }
+<<<<<<< HEAD
 
+=======
+    paletteType.disabled = hideFluids;
+    
+>>>>>>> aabd32118403d42c445a86bddd18d661b0e307d7
     const wantedType = paletteType.value;
     let shown = 0;
-
+    
     paletteGrid.querySelectorAll(".palette-item").forEach(function (cell) {
         const matchesSearch = search === "" || cell.dataset.search.includes(search);
-        cell.hidden = !(matchesSearch && cell.dataset.type === wantedType);
+        const matchesFilter = onlyVanilla && cell.dataset.item.startsWith("minecraft:") || !onlyVanilla && !cell.dataset.item.startsWith("minecraft:");
+        cell.hidden = !(matchesSearch && matchesFilter && cell.dataset.type === wantedType);
         if (!cell.hidden) {
             shown++;
         }
@@ -994,6 +1007,7 @@ function refreshPalette() {
 
 paletteSearch.addEventListener("input", refreshPalette);
 paletteType.addEventListener("change", refreshPalette);
+paletteFilter.addEventListener("change", refreshPalette);
 
 // startup
 
