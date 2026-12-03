@@ -984,12 +984,8 @@ function refreshPalette() {
     if (hideFluids && paletteType.value === "fluid") {
         paletteType.value = "item";
     }
-<<<<<<< HEAD
-
-=======
     paletteType.disabled = hideFluids;
     
->>>>>>> aabd32118403d42c445a86bddd18d661b0e307d7
     const wantedType = paletteType.value;
     let shown = 0;
     
