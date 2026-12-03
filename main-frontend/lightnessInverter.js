@@ -38,5 +38,8 @@ function toggleDarkMode() {
 }
 
 window.addEventListener("DOMContentLoaded", function () {
-    document.getElementById("btn-toggle-dark-mode").addEventListener("click", toggleDarkMode);
+    const darkModeButton = document.getElementById("btn-toggle-dark-mode");
+    if (darkModeButton) {
+        darkModeButton.addEventListener("click", toggleDarkMode);
+    }
 });

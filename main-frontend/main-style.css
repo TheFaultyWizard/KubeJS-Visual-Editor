@@ -516,3 +516,494 @@ option
 {
     color: black;
 }
+
+/* ---------- create types, steps, game recipes, rules ---------- */
+
+.craft-area
+{
+    justify-content: safe center;
+    overflow-y: auto;
+}
+
+.input-grid.machine,
+.result-area
+{
+    gap: 6px 4px;
+}
+
+.input-grid.mechanical
+{
+    gap: 2px;
+}
+
+.slot-box
+{
+    width: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.slot-extras
+{
+    margin-top: 16px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.slot-extra
+{
+    width: 54px;
+    font-size: 11px;
+    padding: 1px 2px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.output-grid
+{
+    align-items: center;
+}
+
+.steps-area
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.step-row
+{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.step-title,
+.step-type
+{
+    font-size: 13px;
+    color: #555;
+    padding-top: 10px;
+    min-width: 70px;
+}
+
+.step-row select,
+.step-row > button
+{
+    margin-top: 8px;
+}
+
+.step-row .slot-box
+{
+    min-height: 40px;
+}
+
+.extra-fields
+{
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.recipe-controls label
+{
+    font-size: 14px;
+}
+
+/* game recipes toolbar and paging */
+
+.list-toolbar
+{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    flex-wrap: wrap;
+}
+
+.list-toolbar input[type="search"]
+{
+    width: 260px;
+    padding: 4px 6px;
+}
+
+.list-toolbar select,
+.list-toolbar button
+{
+    padding: 4px 8px;
+}
+
+.list-status
+{
+    color: #818181;
+    font-size: 13px;
+}
+
+.badge
+{
+    display: inline-block;
+    margin-left: 8px;
+    padding: 0 6px;
+    font-size: 11px;
+    border: 1px solid #a55;
+    color: #a33;
+}
+
+.card-buttons button[disabled]
+{
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* rule cards */
+
+.rule-text
+{
+    font-family: monospace;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.rule-matches
+{
+    font-size: 12px;
+    color: #818181;
+    margin-bottom: 6px;
+}
+
+.rule-form
+{
+    border-bottom: 1px solid #abc;
+    padding: 8px 0 12px 0;
+}
+
+.rule-form h2,
+.list-heading
+{
+    font-size: 16px;
+    margin: 6px 0;
+    color: #555;
+}
+
+.filter-group
+{
+    border: 1px solid #abc;
+    padding: 8px;
+    margin-bottom: 8px;
+}
+
+.filter-fields
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.filter-field
+{
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    color: #555;
+}
+
+.filter-field input
+{
+    width: 210px;
+    padding: 3px 5px;
+    margin-top: 2px;
+}
+
+.filter-not
+{
+    margin-top: 8px;
+    font-size: 13px;
+    color: #555;
+}
+
+.filter-not summary
+{
+    cursor: pointer;
+    margin-bottom: 6px;
+}
+
+.add-group-button,
+.remove-group-button
+{
+    margin-top: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+}
+
+.form-row
+{
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin: 10px 0;
+}
+
+.form-row label
+{
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    color: #555;
+}
+
+.form-row input,
+.form-row select
+{
+    padding: 4px 6px;
+    margin-top: 2px;
+    min-width: 200px;
+}
+
+.form-row button
+{
+    padding: 5px 14px;
+    cursor: pointer;
+}
+
+.pattern
+{
+    display: grid;
+    gap: 2px;
+}
+
+/* the modify window */
+
+.modal-backdrop
+{
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-box
+{
+    width: 440px;
+    max-width: 90vw;
+    background: #fff;
+    color: #000;
+    border: 1px solid #555;
+    padding: 16px 20px;
+}
+
+.modal-box h2
+{
+    font-size: 17px;
+    margin: 0 0 4px 0;
+}
+
+.modal-box .card-details
+{
+    margin-bottom: 10px;
+}
+
+.modal-box label
+{
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.modal-box select,
+.modal-box input
+{
+    padding: 4px 6px;
+    margin-top: 2px;
+}
+
+.modal-buttons
+{
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.modal-buttons button
+{
+    padding: 5px 14px;
+    cursor: pointer;
+}
+
+.modal-error
+{
+    color: #a33;
+    font-size: 13px;
+    min-height: 16px;
+    margin-bottom: 6px;
+}
+
+.extra-fields input[type="checkbox"]
+{
+    width: auto;
+}
+
+
+/* ---------- secondary results, tags and the right click menu ---------- */
+
+#add-result
+{
+    margin-top: 10px;
+    padding: 3px 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.slot-top-row
+{
+    width: 100%;
+    height: 18px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.remove-slot
+{
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.tag-cell
+{
+    position: relative;
+}
+
+.tag-marker
+{
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    font-size: 12px;
+    font-weight: bold;
+    color: #fc3;
+    text-shadow: 1px 1px 0 #000;
+    pointer-events: none;
+}
+
+.slot-menu
+{
+    position: fixed;
+    z-index: 1200;
+    width: 250px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 4px;
+    background: #fff;
+    color: #000;
+    border: 1px solid #555;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.slot-menu-heading
+{
+    padding: 4px 6px;
+    font-size: 11px;
+    color: #818181;
+    border-bottom: 1px solid #ddd;
+}
+
+.slot-menu-button
+{
+    display: block;
+    width: 100%;
+    padding: 5px 6px;
+    text-align: left;
+    font-size: 13px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.slot-menu-button:hover:enabled
+{
+    background: #def;
+}
+
+.slot-menu-button:disabled
+{
+    color: #aaa;
+    cursor: default;
+}
+
+.slot-menu-row
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 2px 6px;
+    font-size: 12px;
+}
+
+.slot-menu-row button
+{
+    padding: 0 5px;
+    cursor: pointer;
+}
+
+.mini-palette
+{
+    position: fixed;
+    z-index: 1200;
+    width: 240px;
+    padding: 6px;
+    background: #fff;
+    color: #000;
+    border: 1px solid #555;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.mini-palette input
+{
+    width: 100%;
+    box-sizing: border-box;
+    padding: 3px 5px;
+    margin-bottom: 6px;
+}
+
+.mini-palette-grid
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.mini-palette-item
+{
+    width: 36px;
+    height: 36px;
+    background: #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.mini-palette-item[hidden]
+{
+    display: none;
+}
+
+.mini-palette-item:hover
+{
+    outline: 2px solid #fc3;
+    outline-offset: -2px;
+}

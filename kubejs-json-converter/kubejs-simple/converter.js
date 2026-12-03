@@ -224,6 +224,60 @@ function normalizeRecipe(r, label) {
 }
 
 
+// removal rules and replacements
+// a filter is like KubeJS's own: { id, output, input, mod, type, group, name, not: { ... } }
+// a rule is one filter or a list of filters (any of them)
+
+const FILTER_KEYS = ['id', 'output', 'input', 'mod', 'type', 'group', 'name'];
+
+function normalizeFilter(filter, where) {
+  if (!isPlainObject(filter)) fail(where, 'must be an object');
+
+  const result = {};
+  Object.keys(filter).forEach(function (key) {
+    const value = filter[key];
+    if (key === 'not') {
+      result.not = normalizeFilter(value, where + ' "not"');
+    } else if (FILTER_KEYS.indexOf(key) >= 0) {
+      if (typeof value !== 'string' || !value) fail(where, '"' + key + '" must be a non-empty string');
+      result[key] = value;
+    } else {
+      fail(where, 'unsupported filter key "' + key + '"');
+    }
+  });
+  return result;
+}
+
+function normalizeRule(rule, where) {
+  if (Array.isArray(rule)) {
+    if (rule.length === 0) fail(where, 'must not be an empty list');
+    return rule.map(function (filter, index) {
+      return normalizeFilter(filter, where + ' filter #' + (index + 1));
+    });
+  }
+  return normalizeFilter(rule, where);
+}
+
+function normalizeReplacement(replacement, where) {
+  if (!isPlainObject(replacement)) fail(where, 'must be an object');
+  if (replacement.kind !== 'input' && replacement.kind !== 'output') {
+    fail(where, '"kind" must be "input" or "output"');
+  }
+  if (typeof replacement.from !== 'string' || !replacement.from) fail(where, '"from" must be a non-empty string');
+  if (typeof replacement.to !== 'string' || !replacement.to) fail(where, '"to" must be a non-empty string');
+  if (replacement.kind === 'output' && replacement.to.charAt(0) === '#') {
+    fail(where, 'an output can\'t be replaced with a tag');
+  }
+
+  return {
+    kind: replacement.kind,
+    filter: normalizeRule(replacement.filter === undefined ? {} : replacement.filter, where + ' filter'),
+    from: replacement.from,
+    to: replacement.to
+  };
+}
+
+
 // make it pretty
 
 // Quotes a string as a single-quoted JS literal.
@@ -370,6 +424,31 @@ const GENERATORS = {
 Object.keys(COOKING_METHODS).forEach(function (type) { GENERATORS[type] = genCooking; });
 
 // One recipe as a numbered comment followed by its KubeJS call.
+function kubeFilter(filter) {
+  if (Array.isArray(filter)) return '[' + filter.map(kubeFilter).join(', ') + ']';
+
+  const parts = Object.keys(filter).map(function (key) {
+    const value = key === 'not' ? kubeFilter(filter.not) : jsStr(filter[key]);
+    return jsKey(key) + ': ' + value;
+  });
+  return parts.length ? '{ ' + parts.join(', ') + ' }' : '{}';
+}
+
+function genRemoval(rule) {
+  return '  event.remove(' + kubeFilter(rule) + ')';
+}
+
+function genReplacement(replacement) {
+  const filter = kubeFilter(replacement.filter);
+  const from = jsStr(replacement.from);
+
+  if (replacement.kind === 'output') {
+    return '  event.replaceOutput(' + filter + ', ' + from + ', ' + jsStr(replacement.to) + ')';
+  }
+  const to = replacement.to.charAt(0) === '#' ? 'Ingredient.of(' + jsStr(replacement.to) + ')' : jsStr(replacement.to);
+  return '  event.replaceInput(' + filter + ', ' + from + ', ' + to + ')';
+}
+
 function genRecipe(r, number) {
   const label = r.type === 'custom' ? (r.json.type || '') : r.output.item;
   const header = '  // ' + number + '. ' + r.type + (label ? ': ' + label : '');
@@ -386,13 +465,30 @@ function simpleToKube(data) {
 
   const recipes = list.map(function (r, i) { return normalizeRecipe(r, 'Recipe #' + (i + 1)); });
 
+  const rawRemovals = (!Array.isArray(data) && Array.isArray(data.removals)) ? data.removals : [];
+  const rawReplacements = (!Array.isArray(data) && Array.isArray(data.replacements)) ? data.replacements : [];
+  const removals = rawRemovals.map(function (rule, i) { return normalizeRule(rule, 'Removal #' + (i + 1)); });
+  const replacements = rawReplacements.map(function (r, i) { return normalizeReplacement(r, 'Replacement #' + (i + 1)); });
+
+  // removals and replacements come first so they don't touch the recipes added below
+  const sections = [];
+  if (removals.length > 0) {
+    sections.push('  // removed recipes\n' + removals.map(genRemoval).join('\n'));
+  }
+  if (replacements.length > 0) {
+    sections.push('  // modified recipes\n' + replacements.map(genReplacement).join('\n'));
+  }
+  if (recipes.length > 0) {
+    sections.push(recipes.map(function (r, i) { return genRecipe(r, i + 1); }).join('\n\n'));
+  }
+
   return [
     '// kubejs/server_scripts/kubejs-scripts.js',
     '// Generated from the Simple format. Reload in-game with /reload.',
     '',
     'ServerEvents.recipes(event => {',
     '',
-    recipes.map(function (r, i) { return genRecipe(r, i + 1); }).join('\n\n'),
+    sections.join('\n\n'),
     '',
     '})',
     ''
@@ -413,6 +509,8 @@ function simpleTextToKubeText(text) {
 // KubeJS -> Simple
 function runKubeScript(code) {
   const rawRecipes = [];
+  const rawRemovals = [];
+  const rawReplacements = [];
   const warnings = [];
 
   function warn(message) {
@@ -464,7 +562,26 @@ function runKubeScript(code) {
     };
   }
 
+  // Ingredient.of('#tag') gives the string back, Item.of() gives a stack object
+  function ingredientText(value) {
+    if (typeof value === 'string') return value;
+    if (value && value.__stack) return value.id;
+    warn('A replacement ingredient that is not an item or tag was ignored');
+    return undefined;
+  }
+
+  function replacement(kind) {
+    return function (filter, from, to) {
+      rawReplacements.push({ kind: kind, filter: filter, from: ingredientText(from), to: ingredientText(to) });
+    };
+  }
+
   const event = lenient({
+    remove: function (rule) {
+      rawRemovals.push(rule);
+    },
+    replaceInput: replacement('input'),
+    replaceOutput: replacement('output'),
     shaped: function (output, pattern, key) {
       return record({ type: 'shaped', output: output, pattern: pattern, key: key });
     },
@@ -560,13 +677,19 @@ function runKubeScript(code) {
   }
 
   const recipes = rawRecipes.map(function (r, i) { return normalizeRecipe(r, 'Recipe #' + (i + 1)); });
-  return { recipes: recipes, warnings: warnings };
+  const removals = rawRemovals.map(function (rule, i) { return normalizeRule(rule, 'Removal #' + (i + 1)); });
+  const replacements = rawReplacements.map(function (r, i) { return normalizeReplacement(r, 'Replacement #' + (i + 1)); });
+  return { recipes: recipes, removals: removals, replacements: replacements, warnings: warnings };
 }
 
 function kubeTextToSimpleText(code) {
   const result = runKubeScript(code);
+  const doc = { format: 'simple-recipes', version: 1, recipes: result.recipes };
+  if (result.removals.length > 0) doc.removals = result.removals;
+  if (result.replacements.length > 0) doc.replacements = result.replacements;
+
   return {
-    text: formatSimple({ format: 'simple-recipes', version: 1, recipes: result.recipes }),
+    text: formatSimple(doc),
     warnings: result.warnings
   };
 }

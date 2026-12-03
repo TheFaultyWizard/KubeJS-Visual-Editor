@@ -26,6 +26,9 @@
         <div class="right-sidebar">
             <a href="recipe-create.html" class="active">Recipe Creation</a>
             <a href="my-recipes.html">My Recipes</a>
+            <a href="game-recipes.html">Game Recipes</a>
+            <a href="removed-recipes.html">Removed Recipes</a>
+            <a href="modified-recipes.html">Modified Recipes</a>
             <a href="item-create.html">Item Creation</a>
             <a href="loot-edit.html">Loot Tables</a>
         </div>
@@ -36,17 +39,14 @@
 
         <div class="craft-area">
             <div class="recipe-controls">
-                <select id="recipe-type">
-                    <option value="crafting">Crafting</option>
-                    <option value="smithing">Smithing</option>
-                    <option value="smelting">Smelting</option>
-                    <option value="blasting">Blasting</option>
-                    <option value="smoking">Smoking</option>
-                    <option value="campfire_cooking">Campfire cooking</option>
-                    <option value="stonecutting">Stonecutting</option>
-                    <option value="custom">Custom</option>
-                </select>
+                <select id="recipe-type"></select>
                 <label id="shapeless-label"><input type="checkbox" id="shapeless-toggle"> enable shapeless</label>
+                <label id="format-label" hidden>create format
+                    <select id="create-format">
+                        <option value="modern">1.21 (NeoForge)</option>
+                        <option value="legacy">1.20.1 (Forge)</option>
+                    </select>
+                </label>
             </div>
 
             <div class="grid-container" id="craft-layout">
@@ -55,21 +55,60 @@
                 <span class="grid-arrow">→</span>
 
                 <div class="output-grid">
-                    <div class="output-wrap">
+                    <div class="output-wrap" id="output-wrap">
                         <div class="output-cell" data-slot="out"></div>
                         <input class="output-count" id="output-count" type="number" min="1" max="64" step="1" value="1" title="Output count (1-64)">
                     </div>
+                    <div class="input-grid result-area" id="result-area" hidden></div>
+                    <button id="add-result" hidden>+ add secondary result</button>
                 </div>
             </div>
 
-            <div class="extra-fields" id="extra-fields" hidden>
-                <div>
-                <p class="note">Exp</p>
-                <input id="xp-input" type="number" min="0" step="any" placeholder="0">
+            <div class="steps-area" id="steps-area" hidden>
+                <div id="steps-list"></div>
+                <button id="add-step">+ add step</button>
+            </div>
+
+            <div class="extra-fields" id="extra-fields">
+                <div id="field-xp" hidden>
+                    <p class="note">Exp</p>
+                    <input id="xp-input" type="number" min="0" step="any" placeholder="0">
                 </div>
-                <div>
-                <p class="note">Cooking time in ticks (1/20th second)</p>
-                <input id="cooking-time-input" type="number" min="0" step="1" placeholder="200">
+                <div id="field-cooking-time" hidden>
+                    <p class="note">Cooking time in ticks (1/20th second)</p>
+                    <input id="cooking-time-input" type="number" min="0" step="1" placeholder="200">
+                </div>
+                <div id="field-processing-time" hidden>
+                    <p class="note">Processing time in ticks</p>
+                    <input id="processing-time-input" type="number" min="0" step="1">
+                </div>
+                <div id="field-heat" hidden>
+                    <p class="note">Heat requirement</p>
+                    <select id="heat-select">
+                        <option value="">none</option>
+                        <option value="heated">heated</option>
+                        <option value="superheated">superheated</option>
+                    </select>
+                </div>
+                <div id="field-keep-held" hidden>
+                    <p class="note">Keep held item</p>
+                    <input id="keep-held-toggle" type="checkbox">
+                </div>
+                <div id="field-accept-mirrored" hidden>
+                    <p class="note">Accept mirrored</p>
+                    <input id="accept-mirrored-toggle" type="checkbox">
+                </div>
+                <div id="field-grid-width" hidden>
+                    <p class="note">Grid width (1-9)</p>
+                    <input id="grid-width-input" type="number" min="1" max="9" step="1">
+                </div>
+                <div id="field-grid-height" hidden>
+                    <p class="note">Grid height (1-9)</p>
+                    <input id="grid-height-input" type="number" min="1" max="9" step="1">
+                </div>
+                <div id="field-loops" hidden>
+                    <p class="note">Loops</p>
+                    <input id="loops-input" type="number" min="1" step="1" placeholder="5">
                 </div>
             </div>
 
@@ -89,12 +128,21 @@
                 <select id="palette-type">
                     <option value="item">Items</option>
                     <option value="fluid">Fluids</option>
+                    <option value="tag">Tags</option>
                 </select>
                 <span class="palette-status" id="palette-status">Loading items...</span>
             </div>
             <div class="palette-grid" id="palette-grid"></div>
         </div>
     </div>
+
     <div class="item-tooltip" id="item-tooltip"></div>
+
+    <div class="slot-menu" id="slot-menu" hidden></div>
+
+    <div class="mini-palette" id="mini-palette" hidden>
+        <input id="mini-search" type="search" placeholder="Search items to add">
+        <div class="mini-palette-grid" id="mini-grid"></div>
+    </div>
 </body>
 </html>

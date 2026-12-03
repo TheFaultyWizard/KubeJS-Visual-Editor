@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="main-style.css">
+    <title>Removed Recipes</title>
+    <script defer src="https://unpkg.com/dexie/dist/dexie.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script defer src="lightnessInverter.js"></script>
+    <script defer src="../kubejs-json-converter/kubejs-simple/converter.js"></script>
+    <script defer src="shared.js"></script>
+    <script defer src="items-hook.js"></script>
+    <script defer src="recipe-types.js"></script>
+    <script defer src="recipe-model.js"></script>
+    <script defer src="recipe-cards.js"></script>
+    <script defer src="recipes-hook.js"></script>
+    <script defer src="rules.js"></script>
+    <script defer src="removed-recipes.js"></script>
+</head>
+<body>
+    <div class="sidebars">
+        <div class="left-sidebar">
+            <a><button id="btn-upload-scripts">Upload Scripts</button></a>
+            <a><button id="btn-download-scripts">Download Scripts</button></a>
+            <a><button id="btn-dark-mode" onclick="toggleDarkMode()">Toggle Dark Mode</button></a>
+        </div>
+        <div class="right-sidebar">
+            <a href="recipe-create.html">Recipe Creation</a>
+            <a href="my-recipes.html">My Recipes</a>
+            <a href="game-recipes.html">Game Recipes</a>
+            <a href="removed-recipes.html" class="active">Removed Recipes</a>
+            <a href="modified-recipes.html">Modified Recipes</a>
+            <a href="item-create.html">Item Creation</a>
+            <a href="loot-edit.html">Loot Tables</a>
+        </div>
+    </div>
+
+    <div class="main page">
+        <h1 class="page-title">Removed Recipes</h1>
+        <div class="rule-form">
+            <h2>New removal rule</h2>
+            <div id="rule-builder"></div>
+            <div class="form-row">
+                <button id="add-rule">Add rule</button>
+                <span class="list-status" id="rule-status"></span>
+            </div>
+        </div>
+        <h2 class="list-heading">Rules</h2>
+        <div class="recipe-list" id="rule-list"></div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="main-style.css">
+    <title>Game Recipes</title>
+    <script defer src="https://unpkg.com/dexie/dist/dexie.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script defer src="lightnessInverter.js"></script>
+    <script defer src="../kubejs-json-converter/kubejs-simple/converter.js"></script>
+    <script defer src="shared.js"></script>
+    <script defer src="items-hook.js"></script>
+    <script defer src="recipe-types.js"></script>
+    <script defer src="recipe-model.js"></script>
+    <script defer src="recipe-cards.js"></script>
+    <script defer src="recipes-hook.js"></script>
+    <script defer src="rules.js"></script>
+    <script defer src="game-recipes.js"></script>
+</head>
+<body>
+    <div class="sidebars">
+        <div class="left-sidebar">
+            <a><button id="btn-upload-scripts">Upload Scripts</button></a>
+            <a><button id="btn-download-scripts">Download Scripts</button></a>
+            <a><button id="btn-dark-mode" onclick="toggleDarkMode()">Toggle Dark Mode</button></a>
+        </div>
+        <div class="right-sidebar">
+            <a href="recipe-create.html">Recipe Creation</a>
+            <a href="my-recipes.html">My Recipes</a>
+            <a href="game-recipes.html" class="active">Game Recipes</a>
+            <a href="removed-recipes.html">Removed Recipes</a>
+            <a href="modified-recipes.html">Modified Recipes</a>
+            <a href="item-create.html">Item Creation</a>
+            <a href="loot-edit.html">Loot Tables</a>
+        </div>
+    </div>
+
+    <div class="main page">
+        <h1 class="page-title">Game Recipes</h1>
+        <div class="list-toolbar">
+            <input id="recipe-search" type="search" placeholder="Search by id, output or type">
+            <select id="type-filter"><option value="">All types</option></select>
+            <button id="prev-page">Prev</button>
+            <span class="list-status" id="page-status"></span>
+            <button id="next-page">Next</button>
+            <span class="list-status" id="action-status"></span>
+        </div>
+        <div class="recipe-list" id="recipe-list"></div>
+    </div>
+
+    <div class="modal-backdrop" id="modify-dialog" hidden>
+        <div class="modal-box">
+            <h2>Modify recipe</h2>
+            <div class="card-details" id="modify-recipe-id"></div>
+            <label>what to replace
+                <select id="modify-kind">
+                    <option value="input">An input</option>
+                    <option value="output">An output</option>
+                </select>
+            </label>
+            <label>item to replace
+                <select id="modify-from"></select>
+            </label>
+            <label>replace it with
+                <input id="modify-to" type="text" list="list-item-ids" placeholder="minecraft:oak_sapling or #minecraft:saplings" spellcheck="false">
+            </label>
+            <div class="modal-error" id="modify-error"></div>
+            <div class="modal-buttons">
+                <button id="modify-cancel">Cancel</button>
+                <button id="modify-save">Add to Modified Recipes</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
