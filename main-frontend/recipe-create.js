@@ -934,6 +934,9 @@ function buildPalette() {
         cell.className = "draggable-item palette-item";
         cell.dataset.item = item.itemID;
         cell.dataset.type = item.type || "item";
+        if (item.custom) {
+            cell.dataset.custom = "true";
+        }
         cell.dataset.search = (item.DisplayName + " " + item.itemID + " " + (item.tags || []).join(" ")).toLowerCase();
 
         const sprite = ItemSprites.createSprite(item.itemID);
@@ -973,12 +976,7 @@ function makeTagCell(tag) {
 function refreshPalette() {
     const search = paletteSearch.value.trim().toLowerCase();
     const hideFluids = shouldHideFluids(state.recipeType);
-    onlyVanilla = true;
-    
-    if(document.getElementById("palette-filter").value === "modded-items")
-    {
-        onlyVanilla = false;
-    }
+    const filter = paletteFilter.value;
 
     paletteType.querySelector('option[value="fluid"]').disabled = hideFluids;
     if (hideFluids && paletteType.value === "fluid") {
@@ -991,7 +989,17 @@ function refreshPalette() {
     
     paletteGrid.querySelectorAll(".palette-item").forEach(function (cell) {
         const matchesSearch = search === "" || cell.dataset.search.includes(search);
-        const matchesFilter = onlyVanilla && cell.dataset.item.startsWith("minecraft:") || !onlyVanilla && !cell.dataset.item.startsWith("minecraft:");
+        // tags start with #, so look past it
+        const isVanilla = cell.dataset.item.replace(/^#/, "").startsWith("minecraft:");
+        const isCustom = cell.dataset.custom === "true";
+        let matchesFilter;
+        if (filter === "my-items") {
+            matchesFilter = isCustom;
+        } else if (filter === "modded-items") {
+            matchesFilter = !isVanilla && !isCustom;
+        } else {
+            matchesFilter = isVanilla;
+        }
         cell.hidden = !(matchesSearch && matchesFilter && cell.dataset.type === wantedType);
         if (!cell.hidden) {
             shown++;

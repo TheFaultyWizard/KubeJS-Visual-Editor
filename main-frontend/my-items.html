@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="main-style.css?v=3">
+    <title>My Items</title>
+    <script defer src="https://unpkg.com/dexie/dist/dexie.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="lightnessInverter.js?v=3"></script>
+    <script defer src="../kubejs-json-converter/kubejs-simple/converter.js?v=3"></script>
+    <script defer src="shared.js?v=3"></script>
+    <script defer src="my-items.js?v=3"></script>
+</head>
+<body>
+    <div class="sidebars">
+        <div class="left-sidebar">
+            <a><button id="btn-upload-scripts">Upload Scripts</button></a>
+            <a><button id="btn-download-scripts">Download Scripts</button></a>
+            <a><button id="btn-dark-mode" onclick="toggleDarkMode()">Toggle Dark Mode</button></a>
+        </div>
+        <div class="right-sidebar">
+            <a href="recipe-create.html">Recipe Creation</a>
+            <a href="my-recipes.html">My Recipes</a>
+            <a href="game-recipes.html">Game Recipes</a>
+            <a href="removed-recipes.html">Removed Recipes</a>
+            <a href="modified-recipes.html">Modified Recipes</a>
+            <a href="item-create.html">Item Creation</a>
+            <a href="my-items.html" class="active">My Items</a>
+        </div>
+    </div>
+
+    <div class="main page">
+        <h1 class="page-title">My Items</h1>
+        <div class="recipe-list" id="item-list"></div>
+    </div>
+</body>
+</html>

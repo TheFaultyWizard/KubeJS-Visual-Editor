@@ -3,18 +3,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="main-style.css">
+    <link rel="stylesheet" href="main-style.css?v=3">
     <title>Recipe Creation</title>
     <script defer src="https://unpkg.com/dexie/dist/dexie.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script defer src="lightnessInverter.js"></script>
-    <script defer src="../kubejs-json-converter/kubejs-simple/converter.js"></script>
-    <script defer src="shared.js"></script>
+    <script src="lightnessInverter.js?v=3"></script>
+    <script defer src="../kubejs-json-converter/kubejs-simple/converter.js?v=3"></script>
+    <script defer src="shared.js?v=3"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/interactjs@1.10.27/dist/interact.min.js"></script>
-    <script defer src="items-hook.js"></script>
-    <script defer src="recipe-types.js"></script>
-    <script defer src="recipe-model.js"></script>
-    <script defer src="recipe-create.js"></script>
+    <script defer src="items-hook.js?v=3"></script>
+    <script defer src="recipe-types.js?v=3"></script>
+    <script defer src="recipe-model.js?v=3"></script>
+    <script defer src="recipe-create.js?v=3"></script>
 </head>
 <body>
     <div class="sidebars">
@@ -30,7 +30,7 @@
             <a href="removed-recipes.html">Removed Recipes</a>
             <a href="modified-recipes.html">Modified Recipes</a>
             <a href="item-create.html">Item Creation</a>
-            <a href="loot-edit.html">Loot Tables</a>
+            <a href="my-items.html">My Items</a>
         </div>
     </div>
 
@@ -133,6 +133,7 @@
                 <select id="palette-filter">
                     <option value="vanilla-items">Vanilla</option>
                     <option value="modded-items">Modded</option>
+                    <option value="my-items">My Items</option>
                 </select>
                 <span class="palette-status" id="palette-status">Loading items...</span>
             </div>

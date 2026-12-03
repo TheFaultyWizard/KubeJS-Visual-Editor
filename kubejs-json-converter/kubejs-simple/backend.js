@@ -6,6 +6,17 @@ document.addEventListener("DOMContentLoaded", () => {
         values: "id, kubejs, simple"
     });
 
+    // has to match main-frontend/shared.js or the database wont open
+    db.version(2).stores({
+        values: "id, kubejs, simple",
+        items: "name"
+    });
+    db.version(3).stores({
+        values: "id, kubejs, simple",
+        items: "name",
+        fluids: "name"
+    });
+
     db.open()
         .then(() => console.log("[DB] Opened successfully"))
         .catch(err => console.error("[DB] Open failed:", err));

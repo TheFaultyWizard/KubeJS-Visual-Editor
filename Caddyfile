@@ -2,4 +2,8 @@ localhost:8443 {
     root * .
     file_server
     header /Resources/* Cache-Control "public, max-age=3600"
+
+    # always check for a newer copy of the code, or old scripts get mixed with new ones
+    @code not path /Resources/*
+    header @code Cache-Control "no-cache"
 }

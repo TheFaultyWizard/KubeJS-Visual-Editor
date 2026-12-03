@@ -14,7 +14,9 @@
 //   ItemSprites.tagsOf(id)      the tags of one item
 //   ItemSprites.sharedTags(ids) the tags every one of those items has
 //   ItemSprites.createSprite(id) makes an img element
+//   ItemSprites.isCustom(id)    true for items from my items
 //
+// custom items from my items get added too, if shared.js is loaded
 // needs to be served over http, fetch doesnt work on file://
 
 const ItemSprites = {
@@ -23,6 +25,7 @@ const ItemSprites = {
     tags: [],
     tagsByName: new Map(),
     byId: new Map(),
+    customSprites: new Map(),
     loaded: false,
     loadPromise: null
 };
@@ -30,6 +33,10 @@ const ItemSprites = {
 const resourcesFolder = "../Resources/";
 
 ItemSprites.spriteUrl = function (itemId) {
+    const customUrl = ItemSprites.customSprites.get(itemId);
+    if (customUrl) {
+        return customUrl;
+    }
     return resourcesFolder + "assets/" + String(itemId).replace(":", "_") + ".png";
 };
 
@@ -77,6 +84,41 @@ ItemSprites.typeOf = function (itemId) {
     return "item";
 }
 
+ItemSprites.isCustom = function (itemId) {
+    const item = ItemSprites.byId.get(itemId);
+    return Boolean(item && item.custom);
+};
+
+// the items and fluids from my items, turned into the same shape as items.json
+function loadCustomItems() {
+    if (typeof db === "undefined" || !db.items) {
+        return Promise.resolve([]);
+    }
+    const fluidRows = db.fluids ? db.fluids.toArray() : Promise.resolve([]);
+    return Promise.all([db.items.toArray(), fluidRows])
+        .then(function (results) {
+            const items = results[0].map(function (row) {
+                const itemId = "kubejs:" + row.name;
+                if (row.sprite) {
+                    ItemSprites.customSprites.set(itemId, URL.createObjectURL(row.sprite));
+                }
+                return { itemID: itemId, DisplayName: row.displayName || row.name, tags: row.tags || [], custom: true };
+            });
+            const fluids = results[1].map(function (row) {
+                const fluidId = "kubejs:" + row.name;
+                if (typeof makeFluidIcon === "function") {
+                    ItemSprites.customSprites.set(fluidId, makeFluidIcon(row.color));
+                }
+                return { itemID: fluidId, DisplayName: row.displayName || row.name, tags: row.tags || [], type: "fluid", custom: true };
+            });
+            return items.concat(fluids);
+        })
+        .catch(function (error) {
+            console.error("couldn't load my items:", error);
+            return [];
+        });
+}
+
 ItemSprites.hasTag = function (itemId, tag) {
     const item = ItemSprites.byId.get(itemId);
     return Boolean(item && item.tags && item.tags.includes(tag));
@@ -88,22 +130,32 @@ ItemSprites.load = function () {
         return ItemSprites.loadPromise;
     }
 
-    ItemSprites.loadPromise = fetch(resourcesFolder + "Items.json")
+    const itemsFetch = fetch(resourcesFolder + "Items.json")
         .then(function (response) {
             if (!response.ok) {
                 throw new Error("HTTP " + response.status);
             }
             return response.json();
-        })
-        .then(function (list) {
-            // vanilla items first, then modded ones, each keeping the file order
+        });
+
+    ItemSprites.loadPromise = Promise.all([itemsFetch, loadCustomItems()])
+        .then(function (results) {
+            const customItems = results[1];
+            const customIds = new Set(customItems.map(function (item) {
+                return item.itemID;
+            }));
+            const list = results[0].filter(function (item) {
+                return !customIds.has(item.itemID);
+            });
+
+            // my items first, then vanilla, then modded, each keeping the file order
             const vanillaItems = list.filter(function (item) {
                 return item.itemID.startsWith("minecraft:");
             });
             const moddedItems = list.filter(function (item) {
                 return !item.itemID.startsWith("minecraft:");
             });
-            ItemSprites.items = vanillaItems.concat(moddedItems);
+            ItemSprites.items = customItems.concat(vanillaItems, moddedItems);
 
             const namespaces = new Set();
             ItemSprites.items.forEach(function (item) {

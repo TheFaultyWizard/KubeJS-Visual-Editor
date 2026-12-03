@@ -18,6 +18,7 @@
 
 <li> Besides the vanilla recipe types, the Create types (mechanical crafting, crushing, milling, cutting, splashing, haunting, pressing, compacting, mixing, filling, emptying, deploying, item application, sandpaper polishing and sequenced assembly) can be built on the creation page, in either the 1.21 (NeoForge) or the 1.20.1 (Forge) format. Anything the editor can't show as slots opens as raw JSON under "Custom json". </li> <br />
   
-<li> Another page accessed from the right sidebar allows you to Add custom items by uploading images and giving their properties. </li> <br />
+<li> The "Item Creation" page lets you make custom items (<code>kubejs:your_item</code>) by uploading a 32x32 png sprite and giving their properties. They are saved to the "My Items" page, where you can edit and delete them, and show up everywhere else in the editor (pick "My Items" in the item browser dropdown). Download Scripts adds them as <code>kubejs/startup_scripts/kubejs-items.js</code> with their sprites in <code>kubejs/assets/kubejs/textures/item/</code>. The Item / Fluid switcher at the top of the page makes custom fluids instead, using the built in thin or thick fluid textures with a tint color (exported to <code>kubejs/startup_scripts/kubejs-fluids.js</code>). </li> <br />
+<li> The editor starts in dark mode. "Toggle Dark Mode" switches it, and the choice is remembered between pages and reloads. </li> <br />
 <li> The left sidebar is where you can export the scripts, to be placed in the "instance/KubeJS/server-scripts" folder of your minecraft instance. </li> <br />
 </ul>

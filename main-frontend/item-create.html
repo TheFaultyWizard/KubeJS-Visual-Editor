@@ -3,13 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="main-style.css">
+    <link rel="stylesheet" href="main-style.css?v=3">
     <title>Item Creation</title>
     <script defer src="https://unpkg.com/dexie/dist/dexie.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script defer src="lightnessInverter.js"></script>
-    <script defer src="../kubejs-json-converter/kubejs-simple/converter.js"></script>
-    <script defer src="shared.js"></script>
+    <script src="lightnessInverter.js?v=3"></script>
+    <script defer src="../kubejs-json-converter/kubejs-simple/converter.js?v=3"></script>
+    <script defer src="shared.js?v=3"></script>
+    <script defer src="item-create.js?v=3"></script>
+    <script defer src="fluid-create.js?v=3"></script>
 </head>
 <body>
     <div class="sidebars">
@@ -25,13 +27,178 @@
             <a href="removed-recipes.html">Removed Recipes</a>
             <a href="modified-recipes.html">Modified Recipes</a>
             <a href="item-create.html" class="active">Item Creation</a>
-            <a href="loot-edit.html">Loot Tables</a>
+            <a href="my-items.html">My Items</a>
         </div>
     </div>
 
     <div class="main page">
-        <h1 class="page-title">Item Creation</h1>
-        <p class="page-note">Nothing here yet.</p>
+        <h1 class="page-title" id="item-title">Item Creation</h1>
+
+        <div class="item-area">
+            <div class="kind-switch" id="kind-switch">
+                <button data-kind="item" class="active">Item</button>
+                <button data-kind="fluid">Fluid</button>
+            </div>
+
+            <div class="item-card" id="item-panel">
+                <div class="sprite-picker">
+                    <div class="sprite-box" id="sprite-box" title="Click or drop a 32x32 png here">
+                        <img class="item-sprite big-sprite" id="sprite-preview" alt="" hidden>
+                        <span class="sprite-hint" id="sprite-hint">+</span>
+                    </div>
+                    <button class="secondary-button" id="pick-sprite">Upload Sprite</button>
+                    <span class="field-hint">32x32 png</span>
+                </div>
+
+                <div class="item-fields">
+                    <h2 class="field-heading">Basics</h2>
+                    <label>Display name
+                        <input id="item-display-name" type="text" placeholder="Ruby">
+                    </label>
+                    <label>Item id
+                        <span class="id-input"><span class="id-prefix">kubejs:</span><input id="item-name" type="text" placeholder="ruby" spellcheck="false"></span>
+                    </label>
+                    <label>Type
+                        <select id="item-type">
+                            <option value="basic">basic</option>
+                            <optgroup label="tools">
+                                <option value="sword">sword</option>
+                                <option value="pickaxe">pickaxe</option>
+                                <option value="axe">axe</option>
+                                <option value="shovel">shovel</option>
+                                <option value="hoe">hoe</option>
+                            </optgroup>
+                            <optgroup label="armor">
+                                <option value="helmet">helmet</option>
+                                <option value="chestplate">chestplate</option>
+                                <option value="leggings">leggings</option>
+                                <option value="boots">boots</option>
+                            </optgroup>
+                        </select>
+                    </label>
+                    <label id="field-tier" hidden>Tier
+                        <select id="item-tier"></select>
+                    </label>
+
+                    <h2 class="field-heading">Properties</h2>
+                    <label id="field-stack-size">Max stack size
+                        <input id="item-stack-size" type="number" min="1" max="64" step="1" placeholder="64">
+                    </label>
+                    <label id="field-max-damage">Durability
+                        <input id="item-max-damage" type="number" min="1" step="1" placeholder="none">
+                    </label>
+                    <label>Rarity
+                        <select id="item-rarity">
+                            <option value="common">common</option>
+                            <option value="uncommon">uncommon</option>
+                            <option value="rare">rare</option>
+                            <option value="epic">epic</option>
+                        </select>
+                    </label>
+                    <label>Burn time (ticks)
+                        <input id="item-burn-time" type="number" min="0" step="1" placeholder="none">
+                    </label>
+                    <div class="check-row">
+                        <label class="check-field"><input id="item-glow" type="checkbox"> Glow</label>
+                        <label class="check-field"><input id="item-fire-resistant" type="checkbox"> Fire resistant</label>
+                    </div>
+
+                    <h2 class="field-heading">Extras</h2>
+                    <label class="wide-field">Tooltip <span class="field-hint">one line each</span>
+                        <textarea id="item-tooltip" rows="2"></textarea>
+                    </label>
+                    <label class="wide-field">Tags <span class="field-hint">comma separated</span>
+                        <input id="item-tags" type="text" placeholder="forge:gems, forge:gems/ruby" spellcheck="false">
+                    </label>
+
+                    <details class="script-details wide-field">
+                        <summary>Script preview</summary>
+                        <pre class="script-preview" id="script-preview"></pre>
+                    </details>
+
+                    <div class="item-actions wide-field">
+                        <span class="save-status" id="save-status"></span>
+                        <button class="secondary-button" id="new-item">New Item</button>
+                        <button class="primary-button" id="save-item">Save Item</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item-card" id="fluid-panel" hidden>
+                <div class="sprite-picker">
+                    <label class="sprite-box color-box" title="Pick the fluid color">
+                        <img class="item-sprite big-sprite" id="fluid-icon" alt="">
+                        <input id="fluid-color" type="color" value="#3f76e4">
+                    </label>
+                    <span class="field-hint">click to pick a color</span>
+                </div>
+
+                <div class="item-fields">
+                    <h2 class="field-heading">Basics</h2>
+                    <label>Display name
+                        <input id="fluid-display-name" type="text" placeholder="Oil">
+                    </label>
+                    <label>Fluid id
+                        <span class="id-input"><span class="id-prefix">kubejs:</span><input id="fluid-name" type="text" placeholder="oil" spellcheck="false"></span>
+                    </label>
+                    <label>Looks like
+                        <select id="fluid-look">
+                            <option value="thin">thin (water)</option>
+                            <option value="thick">thick (lava)</option>
+                        </select>
+                    </label>
+                    <label>Minecraft version
+                        <select id="fluid-version">
+                            <option value="1.21">1.21 (NeoForge)</option>
+                            <option value="1.20">1.20.1 (Forge)</option>
+                        </select>
+                    </label>
+
+                    <h2 class="field-heading">Properties</h2>
+                    <label>Light level (0-15)
+                        <input id="fluid-light" type="number" min="0" max="15" step="1" placeholder="0">
+                    </label>
+                    <label>Density
+                        <input id="fluid-density" type="number" step="1" placeholder="1000">
+                    </label>
+                    <label>Temperature
+                        <input id="fluid-temperature" type="number" step="1" placeholder="300">
+                    </label>
+                    <label>Viscosity
+                        <input id="fluid-viscosity" type="number" min="0" step="1" placeholder="1000">
+                    </label>
+                    <label class="new-only">Rarity
+                        <select id="fluid-rarity">
+                            <option value="common">common</option>
+                            <option value="uncommon">uncommon</option>
+                            <option value="rare">rare</option>
+                            <option value="epic">epic</option>
+                        </select>
+                    </label>
+                    <div class="check-row new-only">
+                        <label class="check-field"><input id="fluid-translucent" type="checkbox"> Translucent</label>
+                        <label class="check-field"><input id="fluid-no-bucket" type="checkbox"> No bucket</label>
+                        <label class="check-field"><input id="fluid-no-block" type="checkbox"> No block</label>
+                    </div>
+
+                    <h2 class="field-heading">Extras</h2>
+                    <label class="wide-field">Tags <span class="field-hint">comma separated</span>
+                        <input id="fluid-tags" type="text" placeholder="c:oil" spellcheck="false">
+                    </label>
+
+                    <details class="script-details wide-field">
+                        <summary>Script preview</summary>
+                        <pre class="script-preview" id="fluid-script-preview"></pre>
+                    </details>
+
+                    <div class="item-actions wide-field">
+                        <span class="save-status" id="fluid-save-status"></span>
+                        <button class="secondary-button" id="new-fluid">New Fluid</button>
+                        <button class="primary-button" id="save-fluid">Save Fluid</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </body>
 </html>
