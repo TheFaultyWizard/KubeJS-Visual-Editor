@@ -1,5 +1,7 @@
 # KubeJS Visual Editor
 <br />
+To run application, either open create-recipe.html with https, or install caddy and execute "run.bat"
+<br />
 <ul>
 <li>When using this application, you will start on the recipe create page, here you can search items and drag them into the recipe layout to create a recipe.</li> <br />
 <li> You can change the recipe type from a secondary sidebar, and change input/output amounts via number inputs if they are supported. </li> <br />
