@@ -1,8 +1,4 @@
 // turns the editor state into simple format recipes and back
-// slot values are item ids, tags look like "#minecraft:planks", fluids are plain fluid ids
-// needs recipe-types.js and converter.js
-
-// a slot can also hold alternatives, written "~id|id|id", create uses these for expanded tags
 function slotIds(slotValue) {
     if (slotValue.charAt(0) === "~") {
         return slotValue.slice(1).split("|");
