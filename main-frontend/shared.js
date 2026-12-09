@@ -75,10 +75,6 @@ async function saveDraft(draft) {
 }
 
 // custom items
-// an item looks like { name, displayName, type, tier, maxStackSize, maxDamage,
-// rarity, glow, fireResistant, burnTime, tooltip: [], tags: [], sprite: Blob }
-
-// item types and tiers from https://kubejs.com/wiki/tutorials/item-registry
 const toolItemTypes = ["sword", "pickaxe", "axe", "shovel", "hoe"];
 const armorItemTypes = ["helmet", "chestplate", "leggings", "boots"];
 const toolTiers = ["wood", "stone", "iron", "gold", "diamond", "netherite"];
@@ -156,11 +152,6 @@ function buildItemScript(items) {
 }
 
 // custom fluids
-// a fluid looks like { name, displayName, version: "1.21" or "1.20", look: "thin" or "thick",
-// color: "#rrggbb", lightLevel, density, temperature, viscosity, rarity,
-// translucent, noBucket, noBlock, tags: [] }
-// see https://kubejs.com/wiki/tutorials/fluid-registry
-
 async function getCustomFluids() {
     return db.fluids.toArray();
 }
